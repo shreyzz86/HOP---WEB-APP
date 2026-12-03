@@ -3,12 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#fafafa" />
+  <meta name="theme-color" content="#fafafa" id="themeColorMeta" />
   <title>House of Prayas — An independent house of brands</title>
   <meta name="description" content="House of Prayas is an independent house of brands based in Mangaluru. Discover Prayas Creatives, our first venture in content, design, social media and creative strategy." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="House of Prayas — One vision. Multiple possibilities." />
   <meta property="og:description" content="An independent house of brands, built around ideas." />
+
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("hop-theme");
+        if (savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.getElementById("themeColorMeta");
+          if (meta) meta.setAttribute("content", "#111110");
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,6 +29,7 @@
 
   <style>
     :root {
+      color-scheme: light;
       --bg: #fafafa;
       --bg-elevated: #ffffff;
       --bg-subtle: #f3f1ed;
@@ -31,6 +45,13 @@
       --success-bg: #eef7f2;
       --error: #a62b2b;
       --error-bg: #fdf1f1;
+      --header-bg: rgba(250, 250, 250, 0.78);
+      --header-bg-scrolled: rgba(250, 250, 250, 0.9);
+      --mobile-nav-bg: rgba(250, 250, 250, 0.98);
+      --future-card-bg: linear-gradient(180deg, #f3f1ed 0%, rgba(243, 241, 237, 0.45) 100%);
+      --muted-badge-bg: rgba(22, 22, 21, 0.05);
+      --hero-glow-1: rgba(140, 79, 43, 0.065);
+      --hero-glow-2: rgba(22, 22, 21, 0.03);
 
       --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -45,6 +66,35 @@
       --shadow-sm: 0 1px 2px rgba(22, 22, 21, 0.04);
       --shadow-md: 0 12px 32px -12px rgba(22, 22, 21, 0.08);
       --shadow-lg: 0 20px 44px -16px rgba(22, 22, 21, 0.11);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111110;
+      --bg-elevated: #191917;
+      --bg-subtle: #1d1c1a;
+      --text: #f3f1ed;
+      --text-muted: #b8b3aa;
+      --text-soft: #8e8980;
+      --border: #2a2926;
+      --border-strong: #3d3b36;
+      --accent: #d4895b;
+      --accent-hover: #e29b6f;
+      --accent-soft: rgba(212, 137, 91, 0.14);
+      --success: #62c48e;
+      --success-bg: rgba(36, 102, 68, 0.22);
+      --error: #f07b7b;
+      --error-bg: rgba(166, 43, 43, 0.22);
+      --header-bg: rgba(17, 17, 16, 0.78);
+      --header-bg-scrolled: rgba(17, 17, 16, 0.9);
+      --mobile-nav-bg: rgba(17, 17, 16, 0.98);
+      --future-card-bg: linear-gradient(180deg, #1d1c1a 0%, rgba(29, 28, 26, 0.45) 100%);
+      --muted-badge-bg: rgba(243, 241, 237, 0.08);
+      --hero-glow-1: rgba(212, 137, 91, 0.09);
+      --hero-glow-2: rgba(243, 241, 237, 0.03);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 44px -16px rgba(0, 0, 0, 0.55);
     }
 
     *,
@@ -163,13 +213,13 @@
       height: var(--header-h);
       display: flex;
       align-items: center;
-      background-color: rgba(250, 250, 250, 0.78);
+      background-color: var(--header-bg);
       border-bottom: 1px solid transparent;
       transition: background-color 0.28s var(--ease-out), border-color 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), backdrop-filter 0.28s var(--ease-out);
     }
 
     .site-header.is-scrolled {
-      background-color: rgba(250, 250, 250, 0.9);
+      background-color: var(--header-bg-scrolled);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom-color: var(--border);
@@ -181,6 +231,50 @@
       align-items: center;
       justify-content: space-between;
       gap: 1.5rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.25s var(--ease-out);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+
+    .theme-toggle svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .theme-toggle .icon-sun {
+      display: none;
+    }
+
+    [data-theme="dark"] .theme-toggle .icon-sun {
+      display: block;
+    }
+
+    [data-theme="dark"] .theme-toggle .icon-moon {
+      display: none;
     }
 
     .wordmark {
@@ -335,7 +429,7 @@
       position: fixed;
       inset: var(--header-h) 0 0 0;
       z-index: 990;
-      background: rgba(250, 250, 250, 0.98);
+      background: var(--mobile-nav-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       padding: 2rem clamp(1.25rem, 4vw, 2.75rem);
@@ -532,8 +626,8 @@
       flex-direction: column;
       justify-content: space-between;
       background:
-        radial-gradient(60% 50% at 88% 12%, rgba(140, 79, 43, 0.065), transparent 70%),
-        radial-gradient(45% 45% at 12% 85%, rgba(22, 22, 21, 0.03), transparent 70%);
+        radial-gradient(60% 50% at 88% 12%, var(--hero-glow-1), transparent 70%),
+        radial-gradient(45% 45% at 12% 85%, var(--hero-glow-2), transparent 70%);
     }
 
     .hero-eyebrow {
@@ -736,7 +830,7 @@
     }
 
     .venture-card--future {
-      background: linear-gradient(180deg, var(--bg-subtle) 0%, rgba(243, 241, 237, 0.45) 100%);
+      background: var(--future-card-bg);
       border-style: dashed;
       border-color: var(--border-strong);
     }
@@ -776,7 +870,7 @@
     }
 
     .status-badge--muted {
-      background: rgba(22, 22, 21, 0.05);
+      background: var(--muted-badge-bg);
       color: var(--text-muted);
     }
 
@@ -1322,31 +1416,50 @@
     <div class="container header-inner">
       <a class="wordmark" href="#home">House of Prayas</a>
 
-      <nav class="nav-desktop" aria-label="Primary navigation">
-        <ul class="nav-links">
-          <li><a class="nav-link" href="#about" data-nav="about">About</a></li>
-          <li><a class="nav-link" href="#ventures" data-nav="ventures">Ventures</a></li>
-          <li><a class="nav-link" href="#creatives" data-nav="creatives">Prayas Creatives</a></li>
-        </ul>
-        <a class="nav-cta" href="#contact" data-nav="contact">
-          Get in touch <span class="arrow" aria-hidden="true">↗</span>
-        </a>
-      </nav>
+      <div class="header-actions">
+        <nav class="nav-desktop" aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a class="nav-link" href="#about" data-nav="about">About</a></li>
+            <li><a class="nav-link" href="#ventures" data-nav="ventures">Ventures</a></li>
+            <li><a class="nav-link" href="#creatives" data-nav="creatives">Prayas Creatives</a></li>
+          </ul>
+          <a class="nav-cta" href="#contact" data-nav="contact">
+            Get in touch <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </nav>
 
-      <button
-        type="button"
-        class="menu-toggle"
-        id="menuToggle"
-        aria-label="Toggle navigation menu"
-        aria-expanded="false"
-        aria-controls="mobileMenu"
-      >
-        <span class="hamburger-box" aria-hidden="true">
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-        </span>
-      </button>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menuToggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+        >
+          <span class="hamburger-box" aria-hidden="true">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -1760,12 +1873,39 @@
 
       const header = document.getElementById("siteHeader");
       const progressBar = document.getElementById("scrollProgressBar");
+      const themeToggle = document.getElementById("themeToggle");
+      const themeColorMeta = document.getElementById("themeColorMeta");
       const menuToggle = document.getElementById("menuToggle");
       const mobileMenu = document.getElementById("mobileMenu");
       const mobileLinks = mobileMenu.querySelectorAll("a");
       const navLinks = document.querySelectorAll("[data-nav]");
       const sections = document.querySelectorAll("main section[id]");
       const revealEls = document.querySelectorAll("[data-reveal]");
+
+      /* 0. Light / Dark theme toggle */
+      const applyTheme = (theme) => {
+        const isDark = theme === "dark";
+        if (isDark) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute("content", isDark ? "#111110" : "#fafafa");
+        }
+        try {
+          localStorage.setItem("hop-theme", isDark ? "dark" : "light");
+        } catch (e) {}
+      };
+
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+      themeToggle.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        applyTheme(isDark ? "light" : "dark");
+      });
 
       /* 1. Scroll header state & progress bar */
       const updateScrollUI = () => {
