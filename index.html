@@ -278,17 +278,55 @@
     }
 
     .wordmark {
+      display: inline-flex;
+      align-items: center;
       font-family: var(--font-serif);
       font-size: 1.45rem;
       font-weight: 600;
       letter-spacing: -0.015em;
       line-height: 1.1;
       white-space: nowrap;
-      transition: color 0.2s ease;
+      transition: opacity 0.2s ease;
     }
 
     .wordmark:hover {
-      color: var(--accent);
+      opacity: 0.78;
+    }
+
+    .brand-logo {
+      display: block;
+      width: auto;
+      object-fit: contain;
+      filter: invert(1);
+      mix-blend-mode: multiply;
+      transition: filter 0.25s ease;
+    }
+
+    [data-theme="dark"] .brand-logo {
+      filter: none;
+      mix-blend-mode: screen;
+    }
+
+    .brand-logo--header {
+      height: 52px;
+      margin-block: -6px;
+    }
+
+    .brand-logo--footer {
+      height: 68px;
+      margin-left: -4px;
+    }
+
+    .brand-logo--creatives {
+      height: 64px;
+      margin-bottom: 0.9rem;
+      margin-left: -4px;
+    }
+
+    .brand-logo--venture {
+      height: 48px;
+      margin-bottom: 0.75rem;
+      margin-left: -2px;
     }
 
     .nav-desktop {
@@ -1025,7 +1063,240 @@
       color: var(--border-strong);
     }
 
-    /* 5. FOUNDING IDEA / QUOTE */
+    /* 5. OUR WORK / REELS SHOWCASE */
+    .work-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem 2.5rem;
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+    }
+
+    .work-sub {
+      margin: 0.9rem 0 0;
+      color: var(--text-muted);
+      font-size: 1.04rem;
+      max-width: 52ch;
+    }
+
+    .work-filters {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.32rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .filter-pill {
+      padding: 0.48rem 1.05rem;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--text);
+    }
+
+    .filter-pill.is-active {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    @media (min-width: 680px) {
+      .work-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1020px) {
+      .work-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .reel-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.35s var(--ease-out), border-color 0.35s ease, box-shadow 0.35s var(--ease-out);
+    }
+
+    .reel-card.is-hidden {
+      display: none;
+    }
+
+    .reel-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .reel-media {
+      position: relative;
+      aspect-ratio: 9 / 12;
+      overflow: hidden;
+      background: #141413;
+    }
+
+    .reel-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.65s var(--ease-out), filter 0.4s ease;
+    }
+
+    .reel-card:hover .reel-media img {
+      transform: scale(1.05);
+    }
+
+    .reel-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17, 17, 16, 0.28) 0%, rgba(17, 17, 16, 0) 42%, rgba(17, 17, 16, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    .reel-overlay-top {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .reel-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(17, 17, 16, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .reel-badge svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .reel-play {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .reel-play__ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0.92);
+      transition: transform 0.32s var(--ease-out), background-color 0.32s ease;
+    }
+
+    .reel-card:hover .reel-play__ring {
+      transform: scale(1.06);
+      background: rgba(140, 79, 43, 0.88);
+    }
+
+    .reel-play__ring svg {
+      width: 20px;
+      height: 20px;
+      margin-left: 2px;
+    }
+
+    .reel-overlay-bottom {
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(255, 255, 255, 0.92);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .reel-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 1.25rem;
+    }
+
+    .reel-category {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.4rem;
+    }
+
+    .reel-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 500;
+      line-height: 1.15;
+      margin: 0 0 0.5rem;
+      color: var(--text);
+    }
+
+    .reel-desc {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    /* 6. FOUNDING IDEA / QUOTE */
     .founding-section {
       background: var(--bg-subtle);
       border-top: 1px solid var(--border);
@@ -1414,7 +1685,13 @@
 
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
-      <a class="wordmark" href="#home">House of Prayas</a>
+      <a class="wordmark" href="#home" aria-label="House of Prayas — Home">
+        <img
+          src="./assets/house-of-prayas-logo.png"
+          alt="House of Prayas"
+          class="brand-logo brand-logo--header"
+        />
+      </a>
 
       <div class="header-actions">
         <nav class="nav-desktop" aria-label="Primary navigation">
@@ -1422,6 +1699,7 @@
             <li><a class="nav-link" href="#about" data-nav="about">About</a></li>
             <li><a class="nav-link" href="#ventures" data-nav="ventures">Ventures</a></li>
             <li><a class="nav-link" href="#creatives" data-nav="creatives">Prayas Creatives</a></li>
+            <li><a class="nav-link" href="#work" data-nav="work">Our Work</a></li>
           </ul>
           <a class="nav-cta" href="#contact" data-nav="contact">
             Get in touch <span class="arrow" aria-hidden="true">↗</span>
@@ -1469,6 +1747,7 @@
         <li><a class="nav-mobile__link" href="#about" data-nav="about">About</a></li>
         <li><a class="nav-mobile__link" href="#ventures" data-nav="ventures">Ventures</a></li>
         <li><a class="nav-mobile__link" href="#creatives" data-nav="creatives">Prayas Creatives</a></li>
+        <li><a class="nav-mobile__link" href="#work" data-nav="work">Our Work</a></li>
         <li><a class="nav-mobile__link" href="#contact" data-nav="contact">Get in touch ↗</a></li>
       </ul>
     </nav>
@@ -1563,6 +1842,12 @@
                 <span class="venture-card__tag">01 / Creative agency</span>
                 <span class="status-badge">● Active venture</span>
               </div>
+              <img
+                src="./assets/prayas-creatives-logo.png"
+                alt="Prayas Creatives"
+                class="brand-logo brand-logo--venture"
+                loading="lazy"
+              />
               <h3 class="venture-card__title">Prayas Creatives</h3>
               <p class="venture-card__text">
                 Content creation, social media management, graphic design, and branding &amp; creative strategy.
@@ -1602,6 +1887,12 @@
 
         <div class="creatives-layout">
           <div data-reveal>
+            <img
+              src="./assets/prayas-creatives-logo.png"
+              alt="Prayas Creatives"
+              class="brand-logo brand-logo--creatives"
+              loading="lazy"
+            />
             <p class="creatives-brand">Prayas Creatives</p>
             <h2 class="display-h2">
               Let's build <em>something together.</em>
@@ -1675,7 +1966,207 @@
       </div>
     </section>
 
-    <!-- 5. FOUNDING IDEA / QUOTE -->
+    <!-- 5. OUR WORK -->
+    <section id="work" class="section-pad section-border">
+      <div class="container">
+        <div class="section-header-row" data-reveal>
+          <span class="section-kicker">Selected reels &amp; pages</span>
+          <span class="section-index">04 / OUR WORK</span>
+        </div>
+
+        <div class="work-intro">
+          <div data-reveal>
+            <h2 class="display-h2">
+              Reels &amp; <em>visual stories.</em>
+            </h2>
+            <p class="work-sub">
+              Recent vertical reels and creative direction across client brands and our owned festive media.
+            </p>
+          </div>
+
+          <div class="work-filters" role="group" aria-label="Filter work by category" data-reveal style="--reveal-delay: 80ms;">
+            <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-filter="client" aria-pressed="false">Client Work</button>
+            <button type="button" class="filter-pill" data-filter="owned" aria-pressed="false">Owned Page</button>
+          </div>
+        </div>
+
+        <div class="work-grid">
+          <article class="reel-card" data-category="client" data-reveal style="--reveal-delay: 60ms;">
+            <a
+              class="reel-media"
+              href="https://www.instagram.com/_vistarafinancialservices_?gwpx=ajhqdGR6NXFxMGxw"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Preview recent reels from Vistara Financial Services on Instagram"
+            >
+              <img
+                src="./assets/work-vistara.jpg"
+                alt="Editorial workspace preview representing Vistara Financial Services reels"
+                loading="lazy"
+              />
+              <div class="reel-overlay-top">
+                <span class="reel-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="4" />
+                    <path d="M3 9h18M9 3l3 6M15 3l3 6" />
+                  </svg>
+                  Reels
+                </span>
+                <span class="reel-badge">Client 01</span>
+              </div>
+              <div class="reel-play" aria-hidden="true">
+                <span class="reel-play__ring">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="7 4 20 12 7 20 7 4" />
+                  </svg>
+                </span>
+              </div>
+              <div class="reel-overlay-bottom">
+                <span>@_vistarafinancialservices_</span>
+                <span>Recent Reels ↗</span>
+              </div>
+            </a>
+
+            <div class="reel-body">
+              <div>
+                <p class="reel-category">Client Work · Finance</p>
+                <h3 class="reel-title">Vistara Financial Services</h3>
+                <p class="reel-desc">
+                  Clean financial advisory reels, educational explainers, and consistent brand storytelling.
+                </p>
+              </div>
+              <div>
+                <a
+                  class="text-link"
+                  href="https://www.instagram.com/_vistarafinancialservices_?gwpx=ajhqdGR6NXFxMGxw"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Watch Reels on Instagram <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="reel-card" data-category="client" data-reveal style="--reveal-delay: 140ms;">
+            <a
+              class="reel-media"
+              href="https://www.instagram.com/kitchenwiseinteriors?evlk=enA3dzloemZvOGFy"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Preview recent reels from Kitchenwise Interiors on Instagram"
+            >
+              <img
+                src="./assets/work-kitchenwise.jpg"
+                alt="Modern modular kitchen interior preview representing Kitchenwise Interiors reels"
+                loading="lazy"
+              />
+              <div class="reel-overlay-top">
+                <span class="reel-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="4" />
+                    <path d="M3 9h18M9 3l3 6M15 3l3 6" />
+                  </svg>
+                  Reels
+                </span>
+                <span class="reel-badge">Client 02</span>
+              </div>
+              <div class="reel-play" aria-hidden="true">
+                <span class="reel-play__ring">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="7 4 20 12 7 20 7 4" />
+                  </svg>
+                </span>
+              </div>
+              <div class="reel-overlay-bottom">
+                <span>@kitchenwiseinteriors</span>
+                <span>Recent Reels ↗</span>
+              </div>
+            </a>
+
+            <div class="reel-body">
+              <div>
+                <p class="reel-category">Client Work · Interiors</p>
+                <h3 class="reel-title">Kitchenwise Interiors</h3>
+                <p class="reel-desc">
+                  Modular kitchen walkthroughs, bespoke material showcases, and architectural reel edits.
+                </p>
+              </div>
+              <div>
+                <a
+                  class="text-link"
+                  href="https://www.instagram.com/kitchenwiseinteriors?evlk=enA3dzloemZvOGFy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Watch Reels on Instagram <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="reel-card" data-category="owned" data-reveal style="--reveal-delay: 220ms;">
+            <a
+              class="reel-media"
+              href="https://www.instagram.com/amgelkodial?hvrq=anR6MmZrNHRjZnAx"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Preview recent festive reels from Amgel Kodial on Instagram"
+            >
+              <img
+                src="./assets/work-amgelkodial.jpg"
+                alt="Coastal Karnataka festive lamps and flowers preview representing Amgel Kodial reels"
+                loading="lazy"
+              />
+              <div class="reel-overlay-top">
+                <span class="reel-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="4" />
+                    <path d="M3 9h18M9 3l3 6M15 3l3 6" />
+                  </svg>
+                  Reels
+                </span>
+                <span class="reel-badge">Owned Page</span>
+              </div>
+              <div class="reel-play" aria-hidden="true">
+                <span class="reel-play__ring">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="7 4 20 12 7 20 7 4" />
+                  </svg>
+                </span>
+              </div>
+              <div class="reel-overlay-bottom">
+                <span>@amgelkodial</span>
+                <span>Recent Reels ↗</span>
+              </div>
+            </a>
+
+            <div class="reel-body">
+              <div>
+                <p class="reel-category">Owned Media · Festive Content</p>
+                <h3 class="reel-title">Amgel Kodial</h3>
+                <p class="reel-desc">
+                  Festive content, Mangaluru culture, and vibrant seasonal reels produced in-house.
+                </p>
+              </div>
+              <div>
+                <a
+                  class="text-link"
+                  href="https://www.instagram.com/amgelkodial?hvrq=anR6MmZrNHRjZnAx"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Watch Reels on Instagram <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FOUNDING IDEA / QUOTE -->
     <section class="section-pad founding-section" aria-label="The founding idea">
       <div class="container">
         <div class="founding-inner" data-reveal>
@@ -1694,12 +2185,12 @@
       </div>
     </section>
 
-    <!-- 6. CONTACT -->
+    <!-- 7. CONTACT -->
     <section id="contact" class="section-pad">
       <div class="container">
         <div class="section-header-row" data-reveal>
           <span class="section-kicker">Start a conversation</span>
-          <span class="section-index">04 / CONTACT</span>
+          <span class="section-index">05 / CONTACT</span>
         </div>
 
         <div class="contact-grid">
@@ -1824,7 +2315,14 @@
     <div class="container">
       <div class="footer-top">
         <div>
-          <a class="footer-brand" href="#home">House of Prayas</a>
+          <a class="footer-brand" href="#home" aria-label="House of Prayas — Back to top">
+            <img
+              src="./assets/house-of-prayas-logo.png"
+              alt="House of Prayas"
+              class="brand-logo brand-logo--footer"
+              loading="lazy"
+            />
+          </a>
           <p class="footer-tagline">One vision. Multiple possibilities.</p>
         </div>
 
@@ -1834,6 +2332,7 @@
             <li><a href="#about">About</a></li>
             <li><a href="#ventures">Ventures</a></li>
             <li><a href="#creatives">Creatives</a></li>
+            <li><a href="#work">Our Work</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
@@ -1991,6 +2490,27 @@
 
         sections.forEach((section) => sectionObserver.observe(section));
       }
+
+      /* 4b. Work category filter */
+      const filterButtons = document.querySelectorAll("[data-filter]");
+      const reelCards = document.querySelectorAll(".reel-card[data-category]");
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const selected = btn.getAttribute("data-filter");
+
+          filterButtons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+
+          reelCards.forEach((card) => {
+            const match = selected === "all" || card.getAttribute("data-category") === selected;
+            card.classList.toggle("is-hidden", !match);
+          });
+        });
+      });
 
       /* 5. Direct hash link scroll on initial load */
       if (window.location.hash) {
