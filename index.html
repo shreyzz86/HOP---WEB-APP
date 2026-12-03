@@ -2235,11 +2235,9 @@
               id="enquiryForm"
               name="enquiry"
               method="POST"
-              data-netlify="true"
-              netlify-honeypot="bot-field"
+              action="/api/enquiry"
               novalidate
             >
-              <input type="hidden" name="form-name" value="enquiry" />
 
               <div class="honeypot-field" aria-hidden="true">
                 <label for="bot-field">Leave this field empty</label>
@@ -2522,7 +2520,7 @@
         }
       }
 
-      /* 6. Enquiry form validation & Netlify submission */
+      /* 6. Enquiry form validation & email delivery */
       const form = document.getElementById("enquiryForm");
       const nameInput = document.getElementById("name");
       const emailInput = document.getElementById("email");
@@ -2599,13 +2597,13 @@
 
         try {
           const formData = new FormData(form);
-          const response = await fetch("/", {
+          const response = await fetch(form.action, {
             method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams(formData).toString()
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.fromEntries(formData))
           });
 
-          if (!response.ok) {
+          if (!response.ok || (await response.json()).sent !== true) {
             throw new Error("Submission failed");
           }
 
