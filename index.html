@@ -2690,6 +2690,31 @@
         applyTheme(isDark ? "light" : "dark");
       });
 
+      /* 0. Light / Dark theme toggle */
+      const applyTheme = (theme) => {
+        const isDark = theme === "dark";
+        if (isDark) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute("content", isDark ? "#111110" : "#fafafa");
+        }
+        try {
+          localStorage.setItem("hop-theme", isDark ? "dark" : "light");
+        } catch (e) {}
+      };
+
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+      themeToggle.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        applyTheme(isDark ? "light" : "dark");
+      });
+
       /* 1. Scroll header state & progress bar */
       const updateScrollUI = () => {
         const scrollY = window.scrollY || window.pageYOffset;
