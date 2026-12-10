@@ -2529,9 +2529,7 @@
           </div>
 
           <div class="enquiry-card" data-reveal style="--reveal-delay: 120ms;">
-            <form class="enquiry-form" id="enquiryForm" name="enquiry" method="POST" data-netlify="true"
-              netlify-honeypot="bot-field" novalidate>
-              <input type="hidden" name="form-name" value="enquiry" />
+            <form class="enquiry-form" id="enquiryForm" name="enquiry" method="POST" action="/api/enquiry" novalidate>
 
               <div class="honeypot-field" aria-hidden="true">
                 <label for="bot-field">Leave this field empty</label>
@@ -2923,13 +2921,13 @@
 
         try {
           const formData = new FormData(form);
-          const response = await fetch("/", {
+          const response = await fetch(form.action, {
             method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams(formData).toString()
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.fromEntries(formData))
           });
 
-          if (!response.ok) {
+          if (!response.ok || (await response.json()).sent !== true) {
             throw new Error("Submission failed");
           }
 
