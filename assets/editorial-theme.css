@@ -1,0 +1,365 @@
+/* House of Prayas — Editorial Aesthetic, Reversible Scroll Motion & Interactive Polish
+   Strictly scoped outside #enquiryForm */
+
+/* 1. Editorial paper/film grain refinement & architectural rules */
+body::before {
+  opacity: 0.032;
+}
+
+.page-view {
+  position: relative;
+}
+
+.section-header-row {
+  position: relative;
+  border-bottom-color: var(--border);
+}
+
+.editorial-numeral {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(4.5rem, 11vw, 8.5rem);
+  line-height: 0.82;
+  color: var(--text);
+  opacity: 0.055;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -0.04em;
+  will-change: transform;
+}
+
+[data-theme="dark"] .editorial-numeral {
+  opacity: 0.07;
+}
+
+/* Studio stamp / rotated margin annotation */
+.editorial-stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px dashed var(--border-strong);
+  padding: 0.3rem 0.65rem;
+  border-radius: 3px;
+  transform: rotate(-1.6deg);
+  width: fit-content;
+}
+
+.margin-note {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--text-soft);
+  border-left: 1px solid var(--border-strong);
+  padding-left: 0.9rem;
+  margin-top: 1.5rem;
+  max-width: 28ch;
+  transform: rotate(-0.5deg);
+}
+
+/* Hand-drawn underline accent */
+.hand-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.hand-underline__svg {
+  position: absolute;
+  left: -2%;
+  bottom: -0.14em;
+  width: 104%;
+  height: 0.32em;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.hand-underline__path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  transition: stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+
+.is-in .hand-underline__path,
+.page-view.is-active .hand-underline__path {
+  stroke-dashoffset: 0;
+}
+
+/* 2. Hero architectural refinements (no generic gradient blobs) */
+.hero {
+  background: none;
+}
+
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 120px 120px;
+  opacity: 0.26;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 20%, transparent 80%);
+}
+
+[data-theme="dark"] .hero-grid-bg {
+  opacity: 0.16;
+}
+
+/* 3. Sharper human-made card geometry & asymmetric rhythm */
+.hub-card,
+.venture-card,
+.service-card,
+.reel-card {
+  border-radius: 6px;
+}
+
+.venture-card--future {
+  border-radius: 6px;
+}
+
+@media (min-width: 760px) {
+  .ventures-grid .venture-card:nth-child(2) {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (min-width: 1080px) {
+  .services-grid .service-card:nth-child(even) {
+    transform: translateY(14px);
+  }
+
+  .services-grid .service-card:nth-child(even):hover {
+    transform: translateY(8px);
+  }
+}
+
+/* 4. Founding idea sticky editorial moment */
+@media (min-width: 900px) {
+  .founding-inner {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 2.5rem 4rem;
+    max-width: var(--container);
+    align-items: start;
+  }
+
+  .founding-sticky {
+    position: sticky;
+    top: calc(var(--header-h) + 3rem);
+  }
+}
+
+/* 5. Reversible scroll animations (enter & exit) */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.word-inner {
+  display: inline-block;
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition:
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+  transition-delay: var(--word-delay, 0ms);
+}
+
+.is-in .word-inner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+[data-anim] {
+  opacity: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease,
+    filter 0.6s ease;
+  transition-delay: var(--anim-delay, 0ms);
+}
+
+[data-anim="up"] {
+  transform: translate3d(0, 26px, 0);
+}
+
+[data-anim="left"] {
+  transform: translate3d(-28px, 0, 0);
+}
+
+[data-anim="right"] {
+  transform: translate3d(28px, 0, 0);
+}
+
+[data-anim="scale"] {
+  transform: scale(0.95);
+}
+
+[data-anim].is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 6. Upgraded clickable elements (strictly outside #enquiryForm) */
+.btn-primary:not(.btn-submit) {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  border-radius: 4px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+[data-theme="dark"] .btn-primary:not(.btn-submit) {
+  background: #f4f4f4;
+  border-color: #f4f4f4;
+  color: #070707;
+}
+
+.btn-primary:not(.btn-submit)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent-hover);
+  transform: translateY(102%);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .btn-primary:not(.btn-submit)::after {
+  background: #ffffff;
+}
+
+.btn-primary:not(.btn-submit):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35);
+}
+
+.btn-primary:not(.btn-submit):hover::after {
+  transform: translateY(0);
+}
+
+.btn-primary:not(.btn-submit):active {
+  transform: translateY(0) scale(0.98);
+}
+
+.nav-cta {
+  border-radius: 4px;
+}
+
+.nav-cta:hover,
+.nav-cta.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .nav-cta:hover,
+[data-theme="dark"] .nav-cta.is-active {
+  border-color: #f4f4f4;
+  background: #f4f4f4;
+  color: #070707;
+}
+
+/* Draw-in underline for text links */
+.text-link,
+.founder-link {
+  position: relative;
+  border-bottom: none;
+  padding-bottom: 0.2rem;
+}
+
+.text-link::after,
+.founder-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0.35);
+  transform-origin: left center;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.text-link:hover::after,
+.founder-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Mobile staggered drawer reveal */
+.nav-mobile__list li {
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-mobile.is-open .nav-mobile__list li {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.nav-mobile.is-open .nav-mobile__list li:nth-child(1) { transition-delay: 40ms; }
+.nav-mobile.is-open .nav-mobile__list li:nth-child(2) { transition-delay: 80ms; }
+.nav-mobile.is-open .nav-mobile__list li:nth-child(3) { transition-delay: 120ms; }
+.nav-mobile.is-open .nav-mobile__list li:nth-child(4) { transition-delay: 160ms; }
+.nav-mobile.is-open .nav-mobile__list li:nth-child(5) { transition-delay: 200ms; }
+.nav-mobile.is-open .nav-mobile__list li:nth-child(6) { transition-delay: 240ms; }
+
+/* Reel play ring accent (forest green in light, crisp white in dark) */
+.reel-card:hover .reel-play__ring {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .reel-card:hover .reel-play__ring {
+  background: #f4f4f4;
+  color: #070707;
+}
+
+/* Pager hover */
+.page-pager__btn {
+  border-radius: 4px;
+}
+
+[data-theme="dark"] .page-pager__btn:hover {
+  border-color: #f4f4f4;
+  background: #f4f4f4;
+  color: #070707;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .word-inner,
+  [data-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .hand-underline__path {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+
+  .nav-mobile__list li {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

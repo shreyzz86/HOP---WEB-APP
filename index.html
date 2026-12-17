@@ -16,10 +16,11 @@
     (function () {
       try {
         var savedTheme = localStorage.getItem("hop-theme");
-        if (savedTheme === "dark") {
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
           document.documentElement.setAttribute("data-theme", "dark");
           var meta = document.getElementById("themeColorMeta");
-          if (meta) meta.setAttribute("content", "#111110");
+          if (meta) meta.setAttribute("content", "#070707");
         }
       } catch (e) { }
     })();
@@ -37,25 +38,25 @@
       --bg: #fafafa;
       --bg-elevated: #ffffff;
       --bg-subtle: #f3f1ed;
-      --text: #161615;
-      --text-muted: #575550;
-      --text-soft: #75726b;
-      --border: #e5e2dc;
-      --border-strong: #cfc9be;
-      --accent: #8c4f2b;
-      --accent-hover: #703e20;
-      --accent-soft: rgba(140, 79, 43, 0.08);
-      --success: #246644;
+      --text: #141615;
+      --text-muted: #4d534f;
+      --text-soft: #6b726d;
+      --border: #e2e4e0;
+      --border-strong: #c7ccc7;
+      --accent: #1f4d3a;
+      --accent-hover: #2f6b52;
+      --accent-soft: rgba(31, 77, 58, 0.08);
+      --success: #1f4d3a;
       --success-bg: #eef7f2;
       --error: #a62b2b;
       --error-bg: #fdf1f1;
-      --header-bg: rgba(250, 250, 250, 0.78);
-      --header-bg-scrolled: rgba(250, 250, 250, 0.9);
+      --header-bg: rgba(250, 250, 250, 0.8);
+      --header-bg-scrolled: rgba(250, 250, 250, 0.92);
       --mobile-nav-bg: rgba(250, 250, 250, 0.98);
       --future-card-bg: linear-gradient(180deg, #f3f1ed 0%, rgba(243, 241, 237, 0.45) 100%);
-      --muted-badge-bg: rgba(22, 22, 21, 0.05);
-      --hero-glow-1: rgba(140, 79, 43, 0.065);
-      --hero-glow-2: rgba(22, 22, 21, 0.03);
+      --muted-badge-bg: rgba(20, 22, 21, 0.05);
+      --hero-glow-1: rgba(31, 77, 58, 0.06);
+      --hero-glow-2: rgba(20, 22, 21, 0.025);
 
       --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -67,38 +68,38 @@
       --radius-md: 12px;
       --radius-lg: 18px;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --shadow-sm: 0 1px 2px rgba(22, 22, 21, 0.04);
-      --shadow-md: 0 12px 32px -12px rgba(22, 22, 21, 0.08);
-      --shadow-lg: 0 20px 44px -16px rgba(22, 22, 21, 0.11);
+      --shadow-sm: 0 1px 2px rgba(20, 22, 21, 0.04);
+      --shadow-md: 0 12px 32px -12px rgba(20, 22, 21, 0.08);
+      --shadow-lg: 0 20px 44px -16px rgba(20, 22, 21, 0.11);
     }
 
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #111110;
-      --bg-elevated: #191917;
-      --bg-subtle: #1d1c1a;
-      --text: #f3f1ed;
-      --text-muted: #b8b3aa;
-      --text-soft: #8e8980;
-      --border: #2a2926;
-      --border-strong: #3d3b36;
-      --accent: #d4895b;
-      --accent-hover: #e29b6f;
-      --accent-soft: rgba(212, 137, 91, 0.14);
+      --bg: #070707;
+      --bg-elevated: #101010;
+      --bg-subtle: #141414;
+      --text: #e6e6e6;
+      --text-muted: #b0b0b0;
+      --text-soft: #858585;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --accent: #f4f4f4;
+      --accent-hover: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.09);
       --success: #62c48e;
       --success-bg: rgba(36, 102, 68, 0.22);
       --error: #f07b7b;
       --error-bg: rgba(166, 43, 43, 0.22);
-      --header-bg: rgba(17, 17, 16, 0.78);
-      --header-bg-scrolled: rgba(17, 17, 16, 0.9);
-      --mobile-nav-bg: rgba(17, 17, 16, 0.98);
-      --future-card-bg: linear-gradient(180deg, #1d1c1a 0%, rgba(29, 28, 26, 0.45) 100%);
-      --muted-badge-bg: rgba(243, 241, 237, 0.08);
-      --hero-glow-1: rgba(212, 137, 91, 0.09);
-      --hero-glow-2: rgba(243, 241, 237, 0.03);
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
-      --shadow-lg: 0 20px 44px -16px rgba(0, 0, 0, 0.55);
+      --header-bg: rgba(7, 7, 7, 0.82);
+      --header-bg-scrolled: rgba(7, 7, 7, 0.92);
+      --mobile-nav-bg: rgba(7, 7, 7, 0.98);
+      --future-card-bg: linear-gradient(180deg, #121212 0%, rgba(16, 16, 16, 0.65) 100%);
+      --muted-badge-bg: rgba(255, 255, 255, 0.08);
+      --hero-glow-1: rgba(255, 255, 255, 0.04);
+      --hero-glow-2: rgba(255, 255, 255, 0.02);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 20px 44px -16px rgba(0, 0, 0, 0.65);
     }
 
     *,
@@ -625,7 +626,7 @@
       background: var(--accent);
       border-color: var(--accent);
       transform: translateY(-1px);
-      box-shadow: 0 10px 24px -10px rgba(140, 79, 43, 0.45);
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.28);
     }
 
     .btn-primary:active {
@@ -1252,7 +1253,7 @@
 
     .reel-card:hover .reel-play__ring {
       transform: scale(1.06);
-      background: rgba(140, 79, 43, 0.88);
+      background: var(--accent);
     }
 
     .reel-play__ring svg {
@@ -1933,6 +1934,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="./assets/editorial-theme.css" />
 </head>
 
 <body>
@@ -2008,35 +2010,35 @@
     <!-- PAGE 1: HOME -->
     <div class="page-view is-active" data-page="home">
       <section id="home" class="hero">
-        <div class="hero-orb hero-orb--one" aria-hidden="true"></div>
-        <div class="hero-orb hero-orb--two" aria-hidden="true"></div>
+        <div class="hero-grid-bg" aria-hidden="true"></div>
         <div class="container">
-          <div class="hero-eyebrow" data-reveal>
+          <div class="hero-eyebrow" data-anim="up">
             <span>An independent house of brands</span>
             <span class="hero-eyebrow__location">Built in Mangaluru, India</span>
           </div>
 
           <div class="hero-main">
             <div>
-              <h1 class="hero-title" data-reveal style="--reveal-delay: 60ms;">House of Prayas</h1>
-              <p class="hero-sub" data-reveal style="--reveal-delay: 120ms;">
+              <h1 class="hero-title" data-split-reveal>House of Prayas</h1>
+              <p class="hero-sub" data-anim="up" style="--anim-delay: 120ms;">
                 Creating, building &amp; growing ventures. A home for ideas, ambition and everything we choose to build
                 next.
               </p>
-              <div data-reveal style="--reveal-delay: 180ms;">
+              <div data-anim="up" style="--anim-delay: 180ms;">
                 <a class="btn btn-primary" href="#ventures">
                   Explore our ventures <span class="arrow" aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
 
-            <aside class="hero-meta-block" aria-label="Brand identifier" data-reveal style="--reveal-delay: 220ms;">
+            <aside class="hero-meta-block" aria-label="Brand identifier" data-anim="right" style="--anim-delay: 200ms;">
+              <span class="editorial-stamp">Est. Mangaluru · 12.91° N</span>
               <span class="hero-meta-code">HOP / 001</span>
               <p class="hero-meta-tagline">One vision / Multiple possibilities</p>
             </aside>
           </div>
 
-          <div class="hero-bottom-strip" data-reveal style="--reveal-delay: 260ms;">
+          <div class="hero-bottom-strip" data-anim="up" style="--anim-delay: 240ms;">
             <span>Independent by design. Open to possibility.</span>
             <a class="hero-bottom-strip__link" href="#about">
               Discover our story <span class="arrow-down" aria-hidden="true">→</span>
@@ -2107,11 +2109,15 @@
         </div>
 
         <div class="about-grid">
-          <h2 class="display-h2" data-reveal>
-            One vision. <em>Multiple possibilities.</em>
-          </h2>
+          <div data-anim="left">
+            <span class="editorial-numeral" aria-hidden="true" data-parallax="0.06" data-parallax-axis="x">01</span>
+            <h2 class="display-h2" data-split-reveal>
+              One vision. <em class="hand-underline">Multiple possibilities.<svg class="hand-underline__svg" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path class="hand-underline__path" d="M3,10 Q75,2 217,9" /></svg></em>
+            </h2>
+            <p class="margin-note">Ideas first, industry second.</p>
+          </div>
 
-          <div class="about-copy" data-reveal style="--reveal-delay: 100ms;">
+          <div class="about-copy" data-anim="right" style="--anim-delay: 100ms;">
             <p>
               House of Prayas is an independent venture brand founded in Mangaluru. We believe good ideas deserve to be
               built, regardless of the industry they belong to.
@@ -2128,19 +2134,23 @@
       <!-- THE FOUNDING IDEA (inside About page) -->
       <section class="section-pad founding-section" aria-label="The founding idea">
         <div class="container">
-          <div class="founding-inner" data-reveal>
-            <p class="founding-label">The founding idea</p>
-            <blockquote class="founding-quote">
-              To build a house of brands around ideas worth pursuing.
-            </blockquote>
-            <p class="founding-para">
-              House of Prayas began with
-              <a class="founder-link" href="https://www.instagram.com/shreyasprabhuu/" target="_blank" rel="noopener noreferrer">Shreyas Prabhu</a>'s
-              ambition to create an independent platform for entrepreneurship, starting with creative services and leaving room for entirely new ventures.
-            </p>
-            <div class="founding-signature">
-              <a class="founding-name founder-link" href="https://www.instagram.com/shreyasprabhuu/" target="_blank" rel="noopener noreferrer">Shreyas Prabhu ↗</a>
-              <span class="founding-role">Founder, House of Prayas</span>
+          <div class="founding-inner">
+            <div class="founding-sticky" data-anim="left">
+              <p class="founding-label">The founding idea</p>
+              <blockquote class="founding-quote" data-split-reveal>
+                To build a house of brands around ideas worth pursuing.
+              </blockquote>
+            </div>
+            <div data-anim="right" style="--anim-delay: 100ms;">
+              <p class="founding-para">
+                House of Prayas began with
+                <a class="founder-link" href="https://www.instagram.com/shreyasprabhuu/" target="_blank" rel="noopener noreferrer">Shreyas Prabhu</a>'s
+                ambition to create an independent platform for entrepreneurship, starting with creative services and leaving room for entirely new ventures.
+              </p>
+              <div class="founding-signature">
+                <a class="founding-name founder-link" href="https://www.instagram.com/shreyasprabhuu/" target="_blank" rel="noopener noreferrer">Shreyas Prabhu ↗</a>
+                <span class="founding-role">Founder, House of Prayas</span>
+              </div>
             </div>
           </div>
         </div>
@@ -2164,16 +2174,19 @@
         </div>
 
         <div class="ventures-intro">
-          <h2 class="display-h2" data-reveal>
-            Ideas into <em>ventures.</em>
-          </h2>
-          <p class="ventures-sub" data-reveal style="--reveal-delay: 80ms;">
+          <div>
+            <span class="editorial-numeral" aria-hidden="true" data-parallax="-0.06" data-parallax-axis="x">02</span>
+            <h2 class="display-h2" data-split-reveal>
+              Ideas into <em>ventures.</em>
+            </h2>
+          </div>
+          <p class="ventures-sub" data-anim="right" style="--anim-delay: 80ms;">
             One house. Distinct identities. Each venture is built with its own purpose and direction.
           </p>
         </div>
 
         <div class="ventures-grid">
-          <article class="venture-card" data-reveal style="--reveal-delay: 80ms;">
+          <article class="venture-card" data-anim="left" style="--anim-delay: 80ms;">
             <div>
               <div class="venture-card__top">
                 <span class="venture-card__tag">01 / Creative agency</span>
@@ -2193,7 +2206,7 @@
             </div>
           </article>
 
-          <article class="venture-card venture-card--future" data-reveal style="--reveal-delay: 160ms;">
+          <article class="venture-card venture-card--future" data-anim="right" style="--anim-delay: 160ms;">
             <div>
               <div class="venture-card__top">
                 <span class="venture-card__tag">02 / Future ventures</span>
@@ -2228,16 +2241,16 @@
         </div>
 
         <div class="creatives-layout">
-          <div data-reveal>
+          <div data-anim="left">
             <img src="./assets/prayas-creatives-logo.png" alt="Prayas Creatives"
               class="brand-logo brand-logo--creatives" loading="lazy" />
             <p class="creatives-brand">Prayas Creatives</p>
-            <h2 class="display-h2">
-              Let's build <em>something together.</em>
+            <h2 class="display-h2" data-split-reveal>
+              Let's build <em class="hand-underline">something together.<svg class="hand-underline__svg" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path class="hand-underline__path" d="M3,10 Q90,2 217,10" /></svg></em>
             </h2>
           </div>
 
-          <div class="creatives-copy" data-reveal style="--reveal-delay: 100ms;">
+          <div class="creatives-copy" data-anim="right" style="--anim-delay: 100ms;">
             <p class="creatives-para">
               Prayas Creatives helps businesses build a consistent, professional presence through content creation,
               social media management, graphic design, and branding &amp; creative strategy. We create for your brand,
@@ -2256,7 +2269,7 @@
         </div>
 
         <div class="services-grid">
-          <article class="service-card" data-reveal style="--reveal-delay: 60ms;">
+          <article class="service-card" data-anim="up" style="--anim-delay: 60ms;">
             <span class="service-card__num">01</span>
             <h3 class="service-card__title">Content Creation</h3>
             <ul class="service-card__list">
@@ -2267,7 +2280,7 @@
             </ul>
           </article>
 
-          <article class="service-card" data-reveal style="--reveal-delay: 120ms;">
+          <article class="service-card" data-anim="scale" style="--anim-delay: 120ms;">
             <span class="service-card__num">02</span>
             <h3 class="service-card__title">Social Media Management</h3>
             <ul class="service-card__list">
@@ -2277,7 +2290,7 @@
             </ul>
           </article>
 
-          <article class="service-card" data-reveal style="--reveal-delay: 180ms;">
+          <article class="service-card" data-anim="up" style="--anim-delay: 180ms;">
             <span class="service-card__num">03</span>
             <h3 class="service-card__title">Graphic Design</h3>
             <ul class="service-card__list">
@@ -2288,7 +2301,7 @@
             </ul>
           </article>
 
-          <article class="service-card" data-reveal style="--reveal-delay: 240ms;">
+          <article class="service-card" data-anim="scale" style="--anim-delay: 240ms;">
             <span class="service-card__num">04</span>
             <h3 class="service-card__title">Branding &amp; Creative Strategy</h3>
             <ul class="service-card__list">
@@ -2320,17 +2333,18 @@
         </div>
 
         <div class="work-intro">
-          <div data-reveal>
-            <h2 class="display-h2">
+          <div>
+            <span class="editorial-numeral" aria-hidden="true" data-parallax="0.06" data-parallax-axis="x">04</span>
+            <h2 class="display-h2" data-split-reveal>
               Reels &amp; <em>visual stories.</em>
             </h2>
-            <p class="work-sub">
+            <p class="work-sub" data-anim="up" style="--anim-delay: 80ms;">
               Recent vertical reels and creative direction across client brands and our owned festive media.
             </p>
           </div>
 
-          <div class="work-filters" role="group" aria-label="Filter work by category" data-reveal
-            style="--reveal-delay: 80ms;">
+          <div class="work-filters" role="group" aria-label="Filter work by category" data-anim="right"
+            style="--anim-delay: 80ms;">
             <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
             <button type="button" class="filter-pill" data-filter="client" aria-pressed="false">Client Work</button>
             <button type="button" class="filter-pill" data-filter="owned" aria-pressed="false">Owned Page</button>
@@ -2528,7 +2542,7 @@
             </div>
           </div>
 
-          <div class="enquiry-card" data-reveal style="--reveal-delay: 120ms;">
+          <div class="enquiry-card">
             <form class="enquiry-form" id="enquiryForm" name="enquiry" method="POST" action="/api/enquiry" novalidate>
 
               <div class="honeypot-field" aria-hidden="true">
@@ -2676,7 +2690,7 @@
         themeToggle.setAttribute("aria-pressed", String(isDark));
         themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
         if (themeColorMeta) {
-          themeColorMeta.setAttribute("content", isDark ? "#111110" : "#fafafa");
+          themeColorMeta.setAttribute("content", isDark ? "#070707" : "#fafafa");
         }
         try {
           localStorage.setItem("hop-theme", isDark ? "dark" : "light");
@@ -2944,6 +2958,7 @@
       });
     })();
   </script>
+  <script src="./assets/editorial-motion.js" defer></script>
 </body>
 
 </html>
