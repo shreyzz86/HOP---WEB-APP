@@ -1,0 +1,47 @@
+            <form class="enquiry-form" id="enquiryForm" name="enquiry" method="POST" action="/api/enquiry" novalidate>
+
+              <div class="honeypot-field" aria-hidden="true">
+                <label for="bot-field">Leave this field empty</label>
+                <input type="text" id="bot-field" name="bot-field" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="name">Your name</label>
+                <input class="form-control" type="text" id="name" name="name" autocomplete="name" required
+                  aria-describedby="name-error" />
+                <span class="field-error" id="name-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="email">Email address</label>
+                <input class="form-control" type="email" id="email" name="email" autocomplete="email" required
+                  aria-describedby="email-error" />
+                <span class="field-error" id="email-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="interest">I'm interested in</label>
+                <select class="form-control" id="interest" name="interest">
+                  <option value="Prayas Creatives">Prayas Creatives</option>
+                  <option value="Business collaboration">Business collaboration</option>
+                  <option value="General enquiry">General enquiry</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="message">Tell us about your idea</label>
+                <textarea class="form-control" id="message" name="message" required
+                  aria-describedby="message-error"></textarea>
+                <span class="field-error" id="message-error" aria-live="polite"></span>
+              </div>
+
+              <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+
+              <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">
+                <span id="submitBtnText">Send enquiry</span> <span class="arrow" aria-hidden="true">↗</span>
+              </button>
+            </form>
+
+            <p class="form-footnote">
+              Prefer direct email? <a href="mailto:shreyasprabhu86@gmail.com">Email us instead.</a>
+            </p>
