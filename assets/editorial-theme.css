@@ -505,7 +505,98 @@ html.js-motion [data-anim].is-in {
   color: #070707;
 }
 
+/* 8. Heading Hover Glow (.glow-hover) — strictly scoped to headings outside #enquiryForm */
+:root {
+  --glow-inner: rgba(31, 77, 58, 0.24);
+  --glow-mid: rgba(47, 107, 82, 0.16);
+  --glow-outer: rgba(31, 77, 58, 0.09);
+}
+
+[data-theme="dark"] {
+  --glow-inner: rgba(255, 255, 255, 0.35);
+  --glow-mid: rgba(255, 255, 255, 0.22);
+  --glow-outer: rgba(255, 255, 255, 0.12);
+}
+
+.glow-hover {
+  text-shadow:
+    0 0 8px transparent,
+    0 0 22px transparent,
+    0 0 44px transparent;
+  transition:
+    text-shadow 0.5s ease-out,
+    color 0.5s ease-out,
+    opacity 0.5s ease-out;
+}
+
+/* Prevent split-text mask wrappers from clipping the glow at rest */
+.glow-hover .word-mask {
+  padding: 0.42em 0.3em;
+  margin: -0.42em -0.3em;
+  overflow: clip;
+  overflow-clip-margin: 34px;
+}
+
+.editorial-numeral.glow-hover {
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glow-hover:hover,
+  .hub-card:hover .hub-card__title.glow-hover,
+  .hub-card:focus-visible .hub-card__title.glow-hover,
+  .venture-card:focus-within .venture-card__title.glow-hover,
+  .reel-card:focus-within .reel-title.glow-hover {
+    text-shadow:
+      0 0 8px var(--glow-inner),
+      0 0 22px var(--glow-mid),
+      0 0 44px var(--glow-outer);
+    transition:
+      text-shadow 0.35s ease-out,
+      color 0.35s ease-out,
+      opacity 0.35s ease-out;
+  }
+
+  .editorial-numeral.glow-hover:hover {
+    opacity: 0.22;
+  }
+
+  /* Outlined / dim rotating word line brightens & glows on hover */
+  .rotator-viewport.glow-hover .rotator-phrase {
+    transition:
+      text-shadow 0.5s ease-out,
+      color 0.5s ease-out,
+      -webkit-text-stroke-color 0.5s ease-out,
+      opacity 0.5s ease-out;
+  }
+
+  .rotator-viewport.glow-hover:hover .rotator-phrase {
+    opacity: 1;
+    -webkit-text-stroke-color: var(--accent-hover);
+    text-shadow:
+      0 0 8px var(--glow-inner),
+      0 0 22px var(--glow-mid),
+      0 0 44px var(--glow-outer);
+    transition:
+      text-shadow 0.35s ease-out,
+      color 0.35s ease-out,
+      -webkit-text-stroke-color 0.35s ease-out,
+      opacity 0.35s ease-out;
+  }
+
+  [data-theme="dark"] .rotator-viewport.glow-hover:hover .rotator-phrase {
+    color: rgba(244, 244, 244, 0.42);
+    -webkit-text-stroke-color: rgba(255, 255, 255, 0.85);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .glow-hover,
+  .glow-hover:hover,
+  .rotator-viewport.glow-hover .rotator-phrase,
+  .rotator-viewport.glow-hover:hover .rotator-phrase {
+    transition-duration: 0.01ms !important;
+  }
   html.js-motion [data-anim],
   .split-char,
   .split-word {
