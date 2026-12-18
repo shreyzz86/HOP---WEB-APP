@@ -1,9 +1,24 @@
 /* House of Prayas — Editorial Aesthetic, Reversible Scroll Motion & Interactive Polish
    Strictly scoped outside #enquiryForm */
 
-/* 1. Editorial paper/film grain refinement & architectural rules */
+/* 1. Bigger, bolder editorial typography & paper grain */
 body::before {
   opacity: 0.032;
+}
+
+.hero-title {
+  font-size: clamp(3.6rem, 10.5vw, 8.4rem);
+  line-height: 0.9;
+}
+
+.display-h2 {
+  font-size: clamp(2.35rem, 5.2vw, 4.25rem);
+  line-height: 1.04;
+}
+
+.founding-quote {
+  font-size: clamp(2.15rem, 4.8vw, 3.75rem);
+  line-height: 1.08;
 }
 
 .page-view {
@@ -16,21 +31,21 @@ body::before {
 }
 
 .editorial-numeral {
+  display: inline-block;
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(4.5rem, 11vw, 8.5rem);
-  line-height: 0.82;
+  font-size: clamp(5rem, 12.5vw, 10rem);
+  line-height: 0.8;
   color: var(--text);
-  opacity: 0.055;
+  opacity: 0.06;
   pointer-events: none;
   user-select: none;
   letter-spacing: -0.04em;
-  will-change: transform;
 }
 
 [data-theme="dark"] .editorial-numeral {
-  opacity: 0.07;
+  opacity: 0.075;
 }
 
 /* Studio stamp / rotated margin annotation */
@@ -82,16 +97,20 @@ body::before {
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-dasharray: 240;
-  stroke-dashoffset: 240;
+  stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
 }
 
-.is-in .hand-underline__path,
-.page-view.is-active .hand-underline__path {
+html.js-motion .hand-underline__path {
+  stroke-dashoffset: 240;
+}
+
+html.js-motion .is-in .hand-underline__path,
+html.js-motion .page-view.is-active .hand-underline__path {
   stroke-dashoffset: 0;
 }
 
-/* 2. Hero architectural refinements (no generic gradient blobs) */
+/* 2. Hero architectural refinements */
 .hero {
   background: none;
 }
@@ -142,7 +161,94 @@ body::before {
   }
 }
 
-/* 4. Founding idea sticky editorial moment */
+/* 4. Prayas Creatives -> Services -> Marquee -> Our Work continuous chapter */
+.creatives-services-wrap {
+  position: relative;
+}
+
+.services-step-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px dashed var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.services-step-bar__counter {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.service-card.is-step-active {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+/* Opposing marquee band */
+.marquee-band {
+  margin-block: clamp(3rem, 6vw, 4.75rem);
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  user-select: none;
+}
+
+.marquee-track {
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4.8vw, 3.8rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--text);
+  will-change: transform;
+}
+
+.marquee-track--outline {
+  font-style: italic;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--border-strong);
+}
+
+[data-theme="dark"] .marquee-track--outline {
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
+}
+
+/* Our Work sub-part inside #creatives */
+.creatives-work {
+  scroll-margin-top: calc(var(--header-h) + 24px);
+  padding-top: clamp(1rem, 2.5vw, 2rem);
+}
+
+.creatives-work__header {
+  border-bottom-style: dashed;
+}
+
+.reel-card {
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+.reel-card.is-filtering-out {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+/* 5. Founding idea sticky editorial moment */
 @media (min-width: 900px) {
   .founding-inner {
     display: grid;
@@ -158,7 +264,13 @@ body::before {
   }
 }
 
-/* 5. Reversible scroll animations (enter & exit) */
+/* 6. Split-text & scroll-reveal safety (visible by default if JS fails!) */
+.split-char,
+.split-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
 .word-mask {
   display: inline-block;
   overflow: hidden;
@@ -167,52 +279,41 @@ body::before {
   margin-bottom: -0.08em;
 }
 
-.word-inner {
-  display: inline-block;
-  transform: translate3d(0, 108%, 0);
-  opacity: 0;
-  transition:
-    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.55s ease;
-  transition-delay: var(--word-delay, 0ms);
+.perspective-wrap {
+  perspective: 900px;
 }
 
-.is-in .word-inner {
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-}
-
-[data-anim] {
+/* Only hide [data-anim] initially when JS motion is active */
+html.js-motion [data-anim] {
   opacity: 0;
   transition:
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.6s ease,
-    filter 0.6s ease;
+    opacity 0.6s ease;
   transition-delay: var(--anim-delay, 0ms);
 }
 
-[data-anim="up"] {
+html.js-motion [data-anim="up"] {
   transform: translate3d(0, 26px, 0);
 }
 
-[data-anim="left"] {
+html.js-motion [data-anim="left"] {
   transform: translate3d(-28px, 0, 0);
 }
 
-[data-anim="right"] {
+html.js-motion [data-anim="right"] {
   transform: translate3d(28px, 0, 0);
 }
 
-[data-anim="scale"] {
+html.js-motion [data-anim="scale"] {
   transform: scale(0.95);
 }
 
-[data-anim].is-in {
+html.js-motion [data-anim].is-in {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* 6. Upgraded clickable elements (strictly outside #enquiryForm) */
+/* 7. Upgraded clickable elements (strictly outside #enquiryForm) */
 .btn-primary:not(.btn-submit) {
   position: relative;
   overflow: hidden;
@@ -275,7 +376,6 @@ body::before {
   color: #070707;
 }
 
-/* Draw-in underline for text links */
 .text-link,
 .founder-link {
   position: relative;
@@ -319,9 +419,8 @@ body::before {
 .nav-mobile.is-open .nav-mobile__list li:nth-child(3) { transition-delay: 120ms; }
 .nav-mobile.is-open .nav-mobile__list li:nth-child(4) { transition-delay: 160ms; }
 .nav-mobile.is-open .nav-mobile__list li:nth-child(5) { transition-delay: 200ms; }
-.nav-mobile.is-open .nav-mobile__list li:nth-child(6) { transition-delay: 240ms; }
 
-/* Reel play ring accent (forest green in light, crisp white in dark) */
+/* Reel play ring accent */
 .reel-card:hover .reel-play__ring {
   background: var(--accent);
   color: #ffffff;
@@ -332,7 +431,6 @@ body::before {
   color: #070707;
 }
 
-/* Pager hover */
 .page-pager__btn {
   border-radius: 4px;
 }
@@ -343,12 +441,14 @@ body::before {
   color: #070707;
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .word-inner,
-  [data-anim] {
+  html.js-motion [data-anim],
+  .split-char,
+  .split-word {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
     transition: none !important;
   }
 

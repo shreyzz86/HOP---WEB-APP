@@ -1,118 +1,402 @@
-/* House of Prayas — Reversible Scroll Animations & Parallax
+/* House of Prayas — GSAP + ScrollTrigger Motion & Split-Text Reveals
    Strictly isolated from #enquiryForm (never touches form elements or form events). */
 (function () {
   "use strict";
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasGSAP = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
 
-  /* 1. Split-word masked headline reveals (excluding #contact form area) */
-  const splitTargets = document.querySelectorAll("[data-split-reveal]");
-  splitTargets.forEach((el) => {
-    if (el.closest("#enquiryForm")) return;
+  if (prefersReducedMotion || !hasGSAP) {
+    /* Everything remains visible with simple CSS transitions */
+    return;
+  }
 
-    const walkAndWrap = (node, wordIndexRef) => {
+  const gsap = window.gsap;
+  const ScrollTrigger = window.ScrollTrigger;
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add("js-motion");
+
+  /* Helper: accessible text splitter (preserves aria-label for screen readers) */
+  function splitElementText(el, mode) {
+    if (!el || el.closest("#enquiryForm") || el.dataset.splitDone === "true") return [];
+    const fullText = el.textContent.replace(/\s+/g, " ").trim();
+    if (!el.getAttribute("aria-label")) {
+      el.setAttribute("aria-label", fullText);
+    }
+    el.dataset.splitDone = "true";
+
+    const tokens = [];
+    const walk = (node) => {
       if (node.nodeType === Node.TEXT_NODE) {
         const text = node.textContent;
         if (!text || !text.trim()) return;
         const frag = document.createDocumentFragment();
-        const parts = text.split(/(\s+)/);
-        parts.forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) {
-            frag.appendChild(document.createTextNode(part));
-          } else {
-            const mask = document.createElement("span");
-            mask.className = "word-mask";
-            const inner = document.createElement("span");
-            inner.className = "word-inner";
-            inner.style.setProperty("--word-delay", Math.min(wordIndexRef.count * 45, 360) + "ms");
-            inner.textContent = part;
-            mask.appendChild(inner);
-            frag.appendChild(mask);
-            wordIndexRef.count += 1;
-          }
-        });
+
+        if (mode === "chars") {
+          const words = text.split(/(\s+)/);
+          words.forEach((w) => {
+            if (!w) return;
+            if (/^\s+$/.test(w)) {
+              frag.appendChild(document.createTextNode(w));
+            } else {
+              const wordWrap = document.createElement("span");
+              wordWrap.className = "word-mask perspective-wrap";
+              wordWrap.setAttribute("aria-hidden", "true");
+              Array.from(w).forEach((ch) => {
+                const span = document.createElement("span");
+                span.className = "split-char";
+                span.textContent = ch;
+                wordWrap.appendChild(span);
+                tokens.push(span);
+              });
+              frag.appendChild(wordWrap);
+            }
+          });
+        } else {
+          const parts = text.split(/(\s+)/);
+          parts.forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              const mask = document.createElement("span");
+              mask.className = "word-mask";
+              mask.setAttribute("aria-hidden", "true");
+              const inner = document.createElement("span");
+              inner.className = "split-word";
+              inner.textContent = part;
+              mask.appendChild(inner);
+              frag.appendChild(mask);
+              tokens.push(inner);
+            }
+          });
+        }
+
         node.parentNode.replaceChild(frag, node);
       } else if (node.nodeType === Node.ELEMENT_NODE && !node.classList.contains("hand-underline__svg")) {
-        Array.from(node.childNodes).forEach((child) => walkAndWrap(child, wordIndexRef));
+        Array.from(node.childNodes).forEach(walk);
       }
     };
 
-    walkAndWrap(el, { count: 0 });
-  });
+    walk(el);
+    return tokens;
+  }
 
-  /* 2. Reversible IntersectionObserver (plays on enter AND resets on exit) */
-  const animTargets = Array.from(document.querySelectorAll("[data-anim], [data-split-reveal]"))
+  /* 1. Prepare split headlines with varied styles per section */
+  const heroTitle = document.querySelector("#home .hero-title[data-split-reveal]");
+  const heroChars = splitElementText(heroTitle, "chars");
+
+  const aboutTitle = document.querySelector("#about .display-h2[data-split-reveal]");
+  const aboutWords = splitElementText(aboutTitle, "words");
+
+  const foundingQuote = document.querySelector(".founding-quote[data-split-reveal]");
+  const quoteWords = splitElementText(foundingQuote, "words");
+
+  const venturesTitle = document.querySelector("#ventures .display-h2[data-split-reveal]");
+  const venturesChars = splitElementText(venturesTitle, "chars");
+
+  const creativesTitle = document.querySelector("#creatives .creatives-layout .display-h2[data-split-reveal]");
+  const creativesWords = splitElementText(creativesTitle, "words");
+
+  const workTitle = document.querySelector("#work .display-h2[data-split-reveal]");
+  const workWords = splitElementText(workTitle, "words");
+
+  /* 2. Reversible IntersectionObserver for [data-anim] blocks outside #enquiryForm */
+  const animTargets = Array.from(document.querySelectorAll("[data-anim]"))
     .filter((el) => !el.closest("#enquiryForm") && !el.closest(".enquiry-card"));
 
-  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-    animTargets.forEach((el) => el.classList.add("is-in"));
-  } else {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-          } else {
-            entry.target.classList.remove("is-in");
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
+  const animObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+        } else {
+          entry.target.classList.remove("is-in");
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+  );
+  animTargets.forEach((el) => animObserver.observe(el));
 
-    animTargets.forEach((el) => io.observe(el));
+  /* 3. Build / rebuild GSAP ScrollTriggers for the active page */
+  let scrollCtx = null;
 
-    /* Re-observe active page targets when hash/page changes */
-    window.addEventListener("hashchange", () => {
-      requestAnimationFrame(() => {
-        animTargets.forEach((el) => {
-          const rect = el.getBoundingClientRect();
-          if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
-            el.classList.add("is-in");
-          } else {
-            el.classList.remove("is-in");
+  function setupPageAnimations() {
+    if (scrollCtx) {
+      scrollCtx.revert();
+    }
+
+    scrollCtx = gsap.context(() => {
+      const activePage = document.querySelector(".page-view.is-active");
+      if (!activePage) return;
+      const pageName = activePage.getAttribute("data-page");
+
+      /* Hero: 3D letter-by-letter perspective reveal */
+      if (pageName === "home" && heroChars.length) {
+        gsap.fromTo(
+          heroChars,
+          { yPercent: 115, rotateX: -72, opacity: 0 },
+          {
+            yPercent: 0,
+            rotateX: 0,
+            opacity: 1,
+            duration: 0.78,
+            stagger: 0.028,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: "#home",
+              start: "top 85%",
+              end: "bottom 15%",
+              toggleActions: "play reverse play reverse"
+            }
           }
+        );
+      }
+
+      /* About: clip-path + masked slide-up + scrubbed Founding Quote */
+      if (pageName === "about") {
+        if (aboutWords.length) {
+          gsap.fromTo(
+            aboutWords,
+            { yPercent: 110, clipPath: "inset(0 0 100% 0)", opacity: 0 },
+            {
+              yPercent: 0,
+              clipPath: "inset(0 0 0% 0)",
+              opacity: 1,
+              duration: 0.7,
+              stagger: 0.06,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: "#about",
+                start: "top 82%",
+                end: "bottom 18%",
+                toggleActions: "play reverse play reverse"
+              }
+            }
+          );
+        }
+
+        if (quoteWords.length) {
+          gsap.fromTo(
+            quoteWords,
+            { opacity: 0.18, y: 10 },
+            {
+              opacity: 1,
+              y: 0,
+              stagger: 0.08,
+              ease: "none",
+              scrollTrigger: {
+                trigger: ".founding-section",
+                start: "top 80%",
+                end: "center 45%",
+                scrub: 0.6
+              }
+            }
+          );
+        }
+      }
+
+      /* Ventures: staggered letter scale-in */
+      if (pageName === "ventures" && venturesChars.length) {
+        gsap.fromTo(
+          venturesChars,
+          { scale: 0.65, y: 24, opacity: 0 },
+          {
+            scale: 1,
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.025,
+            ease: "back.out(1.4)",
+            scrollTrigger: {
+              trigger: "#ventures",
+              start: "top 85%",
+              end: "bottom 15%",
+              toggleActions: "play reverse play reverse"
+            }
+          }
+        );
+      }
+
+      /* Prayas Creatives + Services + Marquee + Our Work */
+      if (pageName === "creatives") {
+        if (creativesWords.length) {
+          gsap.fromTo(
+            creativesWords,
+            { yPercent: 90, opacity: 0, filter: "blur(6px)" },
+            {
+              yPercent: 0,
+              opacity: 1,
+              filter: "blur(0px)",
+              duration: 0.75,
+              stagger: 0.07,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: "#creatives",
+                start: "top 85%",
+                end: "bottom 15%",
+                toggleActions: "play reverse play reverse"
+              }
+            }
+          );
+        }
+
+        /* Scrubbed service step counter (desktop >= 768px) */
+        const serviceCards = Array.from(document.querySelectorAll(".service-card"));
+        const stepCounter = document.getElementById("servicesStepCounter");
+        if (serviceCards.length && stepCounter && window.innerWidth >= 768) {
+          ScrollTrigger.create({
+            trigger: ".creatives-services-wrap",
+            start: "top 75%",
+            end: "bottom 35%",
+            scrub: true,
+            onUpdate: (self) => {
+              const idx = Math.min(
+                serviceCards.length - 1,
+                Math.floor(self.progress * serviceCards.length)
+              );
+              stepCounter.textContent = "0" + (idx + 1) + " / 0" + serviceCards.length;
+              serviceCards.forEach((c, i) => c.classList.toggle("is-step-active", i === idx));
+            }
+          });
+        }
+
+        /* Opposing horizontal marquee with scroll velocity boost */
+        const tracks = document.querySelectorAll(".marquee-track");
+        tracks.forEach((track) => {
+          const dir = parseFloat(track.getAttribute("data-marquee-dir")) || -1;
+          const xTo = gsap.quickSetter(track, "x", "px");
+          let pos = 0;
+          const baseSpeed = 0.55;
+
+          const tick = () => {
+            const vel = Math.min(6, Math.abs(ScrollTrigger.getVelocity() || 0) / 350);
+            pos += dir * (baseSpeed + vel);
+            const half = track.scrollWidth / 2;
+            if (half > 0) {
+              if (pos <= -half) pos += half;
+              if (pos >= 0) pos -= half;
+            }
+            xTo(pos);
+          };
+
+          gsap.ticker.add(tick);
+          ScrollTrigger.addEventListener("refreshInit", () => {});
+          /* Cleanup ticker on context revert */
+          scrollCtx.add(() => () => gsap.ticker.remove(tick));
         });
+
+        /* Our Work headline wipe */
+        if (workWords.length) {
+          gsap.fromTo(
+            workWords,
+            { yPercent: 105, clipPath: "inset(0 0 100% 0)", opacity: 0 },
+            {
+              yPercent: 0,
+              clipPath: "inset(0 0 0% 0)",
+              opacity: 1,
+              duration: 0.72,
+              stagger: 0.07,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: "#work",
+                start: "top 82%",
+                end: "bottom 15%",
+                toggleActions: "play reverse play reverse"
+              }
+            }
+          );
+        }
+
+        /* Our Work cards staggered directional + slight rotation settle */
+        const reelCards = Array.from(document.querySelectorAll("#work .reel-card"));
+        reelCards.forEach((card, i) => {
+          const dir = card.getAttribute("data-work-dir") || "up";
+          const fromVars = {
+            opacity: 0,
+            x: dir === "left" ? -34 : dir === "right" ? 34 : 0,
+            y: dir === "up" ? 36 : 16,
+            rotation: dir === "left" ? -2.2 : dir === "right" ? 2.2 : 0.8
+          };
+          gsap.fromTo(card, fromVars, {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            rotation: 0,
+            duration: 0.78,
+            delay: i * 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 88%",
+              end: "bottom 12%",
+              toggleActions: "play reverse play reverse"
+            }
+          });
+        });
+      }
+
+      /* Parallax on oversized numerals & reel images inside active page */
+      const parallaxEls = Array.from(activePage.querySelectorAll("[data-parallax]"))
+        .filter((el) => !el.closest("#enquiryForm"));
+      parallaxEls.forEach((el) => {
+        const speed = parseFloat(el.getAttribute("data-parallax")) || 0.06;
+        const axis = el.getAttribute("data-parallax-axis") || "y";
+        const distance = speed * 320;
+        gsap.fromTo(
+          el,
+          axis === "x" ? { x: -distance } : { y: -distance },
+          {
+            ...(axis === "x" ? { x: distance } : { y: distance }),
+            ease: "none",
+            scrollTrigger: {
+              trigger: el.closest("section") || el,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true
+            }
+          }
+        );
       });
     });
+
+    ScrollTrigger.refresh();
   }
 
-  /* 3. Subtle 60fps scroll parallax on decorative numerals & reel media */
-  if (!prefersReducedMotion) {
-    const parallaxEls = Array.from(document.querySelectorAll("[data-parallax]"))
-      .filter((el) => !el.closest("#enquiryForm"));
-
-    let ticking = false;
-    const updateParallax = () => {
-      ticking = false;
-      const vh = window.innerHeight || 800;
-      parallaxEls.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.width === 0 && rect.height === 0) return;
-        if (rect.bottom < -100 || rect.top > vh + 100) return;
-        const speed = parseFloat(el.getAttribute("data-parallax")) || 0.08;
-        const axis = el.getAttribute("data-parallax-axis") || "y";
-        const centerOffset = rect.top + rect.height / 2 - vh / 2;
-        const shift = Math.max(-42, Math.min(42, centerOffset * speed));
-        if (axis === "x") {
-          el.style.transform = "translate3d(" + shift.toFixed(1) + "px, 0, 0)";
-        } else {
-          el.style.transform = "translate3d(0, " + shift.toFixed(1) + "px, 0)";
+  /* Animated filter transition on Our Work filter pills */
+  const filterButtons = document.querySelectorAll("[data-filter]");
+  const allReelCards = document.querySelectorAll("#work .reel-card[data-category]");
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const selected = btn.getAttribute("data-filter");
+      allReelCards.forEach((card) => {
+        const match = selected === "all" || card.getAttribute("data-category") === selected;
+        if (match) {
+          card.classList.remove("is-filtering-out");
+          gsap.fromTo(card, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" });
         }
       });
-    };
+      setTimeout(() => ScrollTrigger.refresh(), 80);
+    });
+  });
 
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(updateParallax);
-        }
-      },
-      { passive: true }
-    );
-    updateParallax();
+  setupPageAnimations();
+
+  window.addEventListener("hop:pagechange", () => {
+    animTargets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add("is-in");
+      } else {
+        el.classList.remove("is-in");
+      }
+    });
+    requestAnimationFrame(setupPageAnimations);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
+  window.addEventListener("load", () => ScrollTrigger.refresh());
 })();
