@@ -6,6 +6,162 @@
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGSAP = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
 
+  /* 0. Rotating capabilities band (scoped solely to #creativesRotatorStage) */
+  (function initCreativesRotator() {
+    const stage = document.getElementById("creativesRotatorStage");
+    if (!stage || stage.dataset.rotatorInit === "true") return;
+    stage.dataset.rotatorInit = "true";
+
+    const phrases = [
+      "Content",
+      "Brand Identity",
+      "Social Media Presence",
+      "Design",
+      "Strategy and Team work"
+    ];
+    const HOLD_MS = 3500;
+    let currentIndex = 0;
+    let timerId = null;
+    let isTransitioning = false;
+
+    const buildPhraseEl = (text, splitChars) => {
+      const el = document.createElement("span");
+      el.className = "rotator-phrase";
+      if (!splitChars) {
+        el.textContent = text;
+        return el;
+      }
+      const words = text.split(" ");
+      words.forEach((word, wIdx) => {
+        const wordWrap = document.createElement("span");
+        wordWrap.style.display = "inline-block";
+        wordWrap.style.whiteSpace = "nowrap";
+        Array.from(word).forEach((ch) => {
+          const span = document.createElement("span");
+          span.className = "rotator-char";
+          span.textContent = ch;
+          wordWrap.appendChild(span);
+        });
+        el.appendChild(wordWrap);
+        if (wIdx < words.length - 1) {
+          el.appendChild(document.createTextNode(" "));
+        }
+      });
+      return el;
+    };
+
+    const canGSAPAnimate = hasGSAP && !prefersReducedMotion;
+    let currentEl = stage.querySelector(".rotator-phrase");
+    if (currentEl) {
+      const replaced = buildPhraseEl(phrases[0], canGSAPAnimate);
+      replaced.classList.add("is-current");
+      stage.replaceChild(replaced, currentEl);
+      currentEl = replaced;
+    } else {
+      currentEl = buildPhraseEl(phrases[0], canGSAPAnimate);
+      currentEl.classList.add("is-current");
+      stage.appendChild(currentEl);
+    }
+
+    const scheduleNext = () => {
+      clearTimeout(timerId);
+      if (document.hidden) return;
+      timerId = window.setTimeout(advancePhrase, HOLD_MS);
+    };
+
+    const advancePhrase = () => {
+      if (isTransitioning || document.hidden) return;
+      isTransitioning = true;
+
+      const nextIndex = (currentIndex + 1) % phrases.length;
+      const outgoingEl = currentEl;
+      const incomingEl = buildPhraseEl(phrases[nextIndex], canGSAPAnimate);
+      stage.appendChild(incomingEl);
+
+      if (!canGSAPAnimate) {
+        /* Reduced-motion / CSS-only simple crossfade */
+        incomingEl.style.opacity = "0";
+        incomingEl.style.transition = "opacity 0.35s ease";
+        outgoingEl.style.transition = "opacity 0.35s ease";
+        requestAnimationFrame(() => {
+          outgoingEl.style.opacity = "0";
+          incomingEl.style.opacity = "";
+          incomingEl.classList.add("is-current");
+        });
+        window.setTimeout(() => {
+          if (outgoingEl.parentNode === stage) stage.removeChild(outgoingEl);
+          currentEl = incomingEl;
+          currentIndex = nextIndex;
+          isTransitioning = false;
+          scheduleNext();
+        }, 380);
+        return;
+      }
+
+      const gsap = window.gsap;
+      const outChars = outgoingEl.querySelectorAll(".rotator-char");
+      const inChars = incomingEl.querySelectorAll(".rotator-char");
+
+      gsap.killTweensOf(outChars);
+      gsap.killTweensOf(inChars);
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          if (outgoingEl.parentNode === stage) stage.removeChild(outgoingEl);
+          incomingEl.classList.add("is-current");
+          currentEl = incomingEl;
+          currentIndex = nextIndex;
+          isTransitioning = false;
+          scheduleNext();
+        }
+      });
+
+      /* Outgoing: slide up, rotateX, subtle blur & fade */
+      tl.to(outChars, {
+        y: -26,
+        rotateX: 44,
+        opacity: 0,
+        filter: "blur(4px)",
+        duration: 0.56,
+        stagger: 0.016,
+        ease: "power2.in"
+      }, 0);
+
+      /* Incoming (overlaps slightly at 0.2s so there is no empty flash) */
+      tl.fromTo(
+        inChars,
+        {
+          y: 28,
+          rotateX: -48,
+          opacity: 0,
+          filter: "blur(5px)"
+        },
+        {
+          y: 0,
+          rotateX: 0,
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 0.78,
+          stagger: 0.02,
+          ease: "power3.out",
+          clearProps: "filter,transform"
+        },
+        0.2
+      );
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearTimeout(timerId);
+        timerId = null;
+      } else if (!isTransitioning) {
+        scheduleNext();
+      }
+    });
+
+    scheduleNext();
+  })();
+
   if (prefersReducedMotion || !hasGSAP) {
     /* Everything remains visible with simple CSS transitions */
     return;
@@ -261,31 +417,6 @@
             }
           });
         }
-
-        /* Opposing horizontal marquee with scroll velocity boost */
-        const tracks = document.querySelectorAll(".marquee-track");
-        tracks.forEach((track) => {
-          const dir = parseFloat(track.getAttribute("data-marquee-dir")) || -1;
-          const xTo = gsap.quickSetter(track, "x", "px");
-          let pos = 0;
-          const baseSpeed = 0.55;
-
-          const tick = () => {
-            const vel = Math.min(6, Math.abs(ScrollTrigger.getVelocity() || 0) / 350);
-            pos += dir * (baseSpeed + vel);
-            const half = track.scrollWidth / 2;
-            if (half > 0) {
-              if (pos <= -half) pos += half;
-              if (pos >= 0) pos -= half;
-            }
-            xTo(pos);
-          };
-
-          gsap.ticker.add(tick);
-          ScrollTrigger.addEventListener("refreshInit", () => {});
-          /* Cleanup ticker on context revert */
-          scrollCtx.add(() => () => gsap.ticker.remove(tick));
-        });
 
         /* Our Work headline wipe */
         if (workWords.length) {

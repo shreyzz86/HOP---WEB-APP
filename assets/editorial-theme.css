@@ -190,39 +190,103 @@ html.js-motion .page-view.is-active .hand-underline__path {
   box-shadow: var(--shadow-md);
 }
 
-/* Opposing marquee band */
+/* Statement & rotating capabilities band */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .marquee-band {
   margin-block: clamp(3rem, 6vw, 4.75rem);
   padding-block: 1.5rem;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  align-items: flex-start;
+  gap: 0.45rem;
   user-select: none;
 }
 
 .marquee-track {
-  display: flex;
-  white-space: nowrap;
+  margin: 0;
+  width: 100%;
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 4.8vw, 3.8rem);
+  font-size: clamp(1.38rem, 3.85vw, 3.55rem);
   font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.05;
+  line-height: 1.08;
   color: var(--text);
-  will-change: transform;
+  white-space: normal;
 }
 
-.marquee-track--outline {
+.rotator-viewport {
+  position: relative;
+  width: 100%;
+  overflow-x: visible;
+  overflow-y: clip;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 3.55vw, 3.35rem);
   font-style: italic;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--border-strong);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  /* Reserve 2-line height on very small screens (< 480px) and 1-line height above */
+  height: calc(1.15em * 2 + 0.16em);
 }
 
-[data-theme="dark"] .marquee-track--outline {
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
+@media (min-width: 480px) {
+  .rotator-viewport {
+    height: calc(1.15em + 0.16em);
+  }
+}
+
+.rotator-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 900px;
+}
+
+.rotator-phrase {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1.1px var(--accent);
+  opacity: 0.78;
+  white-space: normal;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 480px) {
+  .rotator-phrase {
+    white-space: nowrap;
+  }
+}
+
+[data-theme="dark"] .rotator-phrase {
+  color: rgba(244, 244, 244, 0.24);
+  -webkit-text-stroke: 1px rgba(244, 244, 244, 0.62);
+  opacity: 0.92;
+}
+
+.rotator-char {
+  display: inline-block;
+  will-change: transform, opacity, filter;
 }
 
 /* Our Work sub-part inside #creatives */
